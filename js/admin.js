@@ -1,5 +1,5 @@
 let db = Store.db(), tab = 'orders', editing = null;
-const TABS = { orders: 'Orders', products: 'Samaan', kits: 'Kits', cats: 'Category', parchi: 'Parchi', settings: 'Settings' };
+const TABS = { orders: 'Orders', products: 'Samaan', kits: 'Kits', cats: 'Category', settings: 'Settings' };
 const STATUS = ['Naya', 'Confirm', 'Taiyaar', 'Raaste mein', 'Poora', 'Cancel'];
 const newId = p => p + Date.now().toString(36);
 
@@ -60,14 +60,6 @@ const VIEWS = {
       db.categories.map(c => `<div class="admin-item"><div class="pic">${art(c.icon, c.color)}</div><div><b>${esc(c.hi)}</b>
         <small>${db.products.filter(p => p.cat === c.id).length} samaan</small></div>
         <div class="row"><button class="btn line" data-rename="${esc(c.id)}">Naam badlein</button><button class="btn line danger" data-delcat="${esc(c.id)}">Hatayein</button></div></div>`).join('');
-  },
-  parchi() {
-    return [...db.parchis].reverse().map(p => `<div class="order"><b>${esc(p.name)}, ${esc(p.phone)}</b>
-      <small>${esc(new Date(p.at).toLocaleString('en-IN'))}${p.done ? ', ho gaya' : ''}</small>
-      ${safeImg(p.img) ? `<img class="parchi" src="${esc(p.img)}" alt="Parchi">` : ''}
-      <div class="row"><a class="btn line" target="_blank" rel="noopener" href="${esc(wa(p.phone, `Namaste ${p.name}, aapki parchi mil gayi. Total: ₹`))}">Rate bhejein</a>
-      <button class="btn line" data-done="${esc(p.id)}">${p.done ? 'Wapas kholein' : 'Ho gaya'}</button>
-      <button class="btn line danger" data-delparchi="${esc(p.id)}">Hatayein</button></div></div>`).join('') || '<p class="empty">Koi parchi nahi.</p>';
   },
   settings() {
     const s = db.settings;
@@ -160,15 +152,13 @@ document.addEventListener('click', e => {
     if (confirm('Category hatani hai?')) change(x => { x.categories = x.categories.filter(c => c.id !== d.delcat); });
     return;
   }
-  if (d.done) return void change(x => { const p = x.parchis.find(p => p.id === d.done); p.done = !p.done; });
-  if (d.delparchi && confirm('Parchi hatani hai?')) return void change(x => { x.parchis = x.parchis.filter(p => p.id !== d.delparchi); });
   if (t.id === 'export') {
     const { categories, products, kits, settings } = Store.db();
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify({ categories, products, kits, settings }, null, 1)], { type: 'application/json' }));
     a.download = 'saraswati-backup.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
-  if (t.id === 'reset' && confirm('Saare badlaav, order aur parchi mit jayenge. Pakka?')) {
+  if (t.id === 'reset' && confirm('Saare badlaav aur order mit jayenge. Pakka?')) {
     try { localStorage.removeItem('spb_db'); } catch {}
     db = Store.db(); draw();
   }

@@ -88,6 +88,8 @@ function renderShop() {
   $('#hours').textContent = `Roz ${t(s.open)} se ${t(s.close)} tak. Phone: ${s.phone}`;
   $('#call').href = `tel:+91${s.phone}`;
   $('#map').href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('सरस्वती पूजन भंडार ' + s.address)}`;
+  const parchiLink = wa(s.phone, 'नमस्ते 🙏 मुझे पर्ची के हिसाब से पूजा का सामान चाहिए। पर्ची की फोटो भेज रहा/रही हूँ, rate और total बता दीजिए।');
+  $$('[data-parchi]').forEach(a => { a.href = parchiLink; });
   $('#waDock').href = wa(s.phone, 'Namaste, mujhe pooja samaan ke baare mein poochhna hai.');
   $('#notice').textContent = s.notice; $('#notice').hidden = !s.notice;
 }
@@ -151,21 +153,9 @@ const VIEWS = {
       </fieldset>
       <div id="bill"></div>
       <p class="err" id="err" role="alert"></p>
-      <button class="btn red big" id="place">Order pakka karein</button>
+      <button class="btn red big" id="place">WhatsApp par order bhejein</button>
     </form>`);
     bill();
-  },
-
-  parchi() {
-    fill('Parchi bhejein', `<p>Pandit ji ki list ki photo bhejein. Dukaan se rate aur total WhatsApp par aayega.</p>
-      <label class="file">Parchi ki photo chunein<input type="file" id="parchiFile" accept="image/*"></label>
-      <img id="parchiPrev" alt="" hidden>
-      <form id="parchiForm" novalidate>
-        <label>Naam<input name="name" required></label>
-        <label>Mobile number<input name="phone" required inputmode="numeric" maxlength="10"></label>
-        <p class="err" id="err" role="alert"></p>
-        <button class="btn blue big">WhatsApp par bhejein</button>
-      </form>`);
   },
 
   myorders() {
@@ -195,11 +185,13 @@ function finish(order) {
   Store.set('spb_me', { name: order.name, phone: order.phone, address: order.address, pincode: order.pincode });
   if (!buyNow) { cart = {}; Store.set('spb_cart', cart); }
   buyNow = null; badge(); view = 'done';
-  fill('Order taiyaar hai', `<p class="ok">Order number <b>${esc(order.id)}</b>, total ${rs(order.total)}</p>
-    <p><b>Aakhri kaam:</b> neeche wala button dabayein, tabhi order dukaan tak pahunchega.</p>
-    <a class="btn green big" target="_blank" rel="noopener" href="${esc(wa(db.settings.phone, orderText(order)))}">WhatsApp par order bhejein</a>
+  const link = wa(db.settings.phone, orderText(order));
+  fill('WhatsApp khul raha hai', `<p class="ok">Order number <b>${esc(order.id)}</b>, total ${rs(order.total)}</p>
+    <p>WhatsApp mein <b>Send</b> dabayein, tabhi order dukaan tak pahunchega.</p>
+    <a class="btn green big" href="${esc(link)}">WhatsApp nahi khula? Yahan dabayein</a>
     <button class="btn line big" data-close>Aur samaan dekhein</button>`);
   $('.panel').scrollTop = 0;
+  location.assign(link);
 }
 
 async function payOnline(order, cartNow) {
@@ -226,26 +218,6 @@ document.addEventListener('submit', async e => {
   const f = e.target, d = Object.fromEntries(new FormData(f));
   for (const k in d) if (typeof d[k] === 'string') d[k] = d[k].trim();
   const err = m => { $('#err').textContent = m; };
-
-  if (f.id === 'parchiForm') {
-    const file = $('#parchiFile').files[0];
-    if (!file) return err('Pehle parchi ki photo chunein.');
-    if (!d.name || !validPhone(d.phone)) return err('Naam aur 10 ank ka mobile number likhein.');
-    const text = `Namaste, meri pooja list bhej raha hoon. Rate bata dijiye.\nNaam: ${d.name}\nPhone: ${d.phone}`;
-    const record = async () => {
-      let img; try { img = await shrink(file, 900); } catch { return; }
-      db = Store.db(); db.parchis.push({ id: 'P' + Date.now().toString(36).toUpperCase(), at: Date.now(), name: d.name, phone: d.phone, img, done: false }); Store.save(db);
-    };
-    // share() ko click ke turant baad bulana zaroori hai, isliye pehle share, phir save
-    if (navigator.canShare?.({ files: [file] })) {
-      try { await navigator.share({ files: [file], text: `${text}\nDukaan: ${db.settings.phone}` }); await record(); toast('Parchi bhej di'); }
-      catch (x) { if (x.name !== 'AbortError') err('Share nahi hua. WhatsApp khol kar photo lagayein.'); }
-    } else {
-      window.open(wa(db.settings.phone, text + '\n(Photo saath mein laga raha hoon)'), '_blank', 'noopener');
-      await record(); err('WhatsApp khul gaya hai. Wahan parchi ki photo zaroor lagayein.');
-    }
-    return;
-  }
 
   if (f.id === 'order') {
     db = Store.db();
@@ -295,9 +267,6 @@ document.addEventListener('click', e => {
 
 document.addEventListener('change', e => {
   if (e.target.name === 'mode') bill();
-  if (e.target.id === 'parchiFile' && e.target.files[0]) {
-    const img = $('#parchiPrev'); img.src = URL.createObjectURL(e.target.files[0]); img.hidden = false;
-  }
 });
 $('#search').addEventListener('input', e => { filter = { cat: 'all', q: e.target.value, fest: false }; render(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && view) closeSheet(); });

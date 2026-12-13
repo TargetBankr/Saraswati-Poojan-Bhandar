@@ -80,7 +80,7 @@
     festival: 'lohri', notice: '', pin: '1234',
   };
 
-  const seed = () => JSON.parse(JSON.stringify({ categories, products, kits, settings, orders: [], parchis: [] }));
+  const seed = () => JSON.parse(JSON.stringify({ categories, products, kits, settings, orders: [] }));
 
   const findItem = (db, id) => db.products.find(p => p.id === id) || db.kits.find(k => k.id === id);
   const inStock = (db, it) => !!it && it.stock !== false &&

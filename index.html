@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#00338f">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700&family=Yatra+One&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=4">
+<link rel="stylesheet" href="assets/style.css?v=6">
 </head>
 <body class="shop">
 <header>
@@ -30,9 +30,10 @@
     <div class="board">
       <h1>पूजा का सारा सामान, घर तक</h1>
       <p id="delivLine"></p>
+      <p class="tip">Parchi ke liye: WhatsApp khulne par message bhejein, phir 📎 se parchi ki photo.</p>
       <div class="row">
         <a class="btn gold" href="#cats">Samaan dekhein</a>
-        <button class="btn line" data-open="parchi">Parchi bhejein</button>
+        <a class="btn line" data-parchi>Parchi bhejein</a>
       </div>
     </div>
   </section>
@@ -67,7 +68,7 @@
 
 <nav class="dock" aria-label="Main">
   <a href="#top"><b>⌂</b>Home</a>
-  <button data-open="parchi"><b>▤</b>Parchi</button>
+  <a data-parchi><b>▤</b>Parchi</a>
   <a id="waDock" target="_blank" rel="noopener"><b>✆</b>WhatsApp</a>
   <button data-open="cart" class="cartbtn"><b>🛒</b>Cart <i id="count" hidden></i></button>
 </nav>
@@ -79,10 +80,10 @@
   </div>
 </div>
 
-<script src="js/core.js"></script>
+<script src="js/core.js?v=6"></script>
 <script src="js/config.js"></script>
 <script src="js/photos.js"></script>
-<script src="js/ui.js?v=4"></script>
-<script src="js/store.js?v=5"></script>
+<script src="js/ui.js?v=6"></script>
+<script src="js/store.js?v=6"></script>
 </body>
 </html>

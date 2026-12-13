@@ -3,8 +3,9 @@
 Hisar ki pooja samaan dukaan ki website. Store (`/`) aur dukaan panel (`/admin.html`, demo PIN `1234`).
 
 ## Chalane ke liye
+GitHub Pages: branch `main`, folder `/ (root)`. Online payment Pages par nahi chalta (server functions chahiye).
 Netlify: repo jodein, build command khaali rakhein. `netlify.toml` baaki sambhal leta hai.
-Local: `cd public && python3 -m http.server 8000`
+Local: `python3 -m http.server 8000`
 
 ## Demo ki seema (asli dukaan se pehle theek karna zaroori)
 - Data browser ke localStorage mein hai. Admin ke badlaav aur orders sirf usi phone mein dikhte hain.
@@ -14,10 +15,10 @@ Local: `cd public && python3 -m http.server 8000`
 - Approve hone par: database + asli admin login (jaise Supabase).
 
 ## Online payment (Razorpay)
-1. `public/js/config.js` mein Key ID daalein.
+1. `js/config.js` mein Key ID daalein.
 2. Netlify > Environment variables: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`.
 3. Pehle test keys se check karein.
 
-Secret key repo mein kabhi commit na karein. Server rate `public/js/core.js` ki default list se ginta hai,
+Secret key repo mein kabhi commit na karein. Server rate `js/core.js` ki default list se ginta hai,
 isliye live payment database judne ke baad hi chalu karein (tab tak COD).
 Payment ka record bhi abhi sirf customer ke phone mein rehta hai; Razorpay dashboard se milaan karein.

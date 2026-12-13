@@ -1,6 +1,6 @@
 // Razorpay order banata hai. Amount server par ginte hain, browser ke number par bharosa nahi.
 // Demo limit: rate core.js ki default list se lagte hain (admin ke badlaav sirf phone mein save hain).
-const SPB = require('../../public/js/core.js');
+const SPB = require('../../js/core.js');
 const reply = (statusCode, body) => ({ statusCode, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
 
 exports.handler = async (event) => {

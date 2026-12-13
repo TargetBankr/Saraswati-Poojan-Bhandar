@@ -59,7 +59,10 @@ function art(icon, c = '#c4231e') {
 const safeImg = u => typeof u === 'string' && u.startsWith('data:image/') ? u : '';
 function picture(it) {
   if (safeImg(it.img)) return `<img src="${esc(it.img)}" alt="" loading="lazy">`;
-  return art(it.items ? 'thali' : it.icon, it.items ? '#c99a2e' : it.color);
+  const drawing = art(it.items ? 'thali' : it.icon, it.items ? '#c99a2e' : it.color);
+  const file = window.SPB_PHOTOS?.[it.id];
+  // Online photo drawing ke upar; load na ho to hat jaati hai
+  return file ? `${drawing}<img src="https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=400" alt="" loading="lazy" onerror="this.remove()">` : drawing;
 }
 
 /* Photo ko chhota karke data URL banata hai */

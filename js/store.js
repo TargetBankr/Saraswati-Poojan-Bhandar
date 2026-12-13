@@ -274,4 +274,6 @@ $('#search').addEventListener('input', e => { filter = { cat: 'all', q: e.target
 addEventListener('keydown', e => { if (e.key === 'Escape' && view) closeSheet(); });
 addEventListener('storage', () => { db = Store.db(); cart = Store.get('spb_cart', {}); renderShop(); render(); });
 
+$('#credits').insertAdjacentHTML('beforeend', Object.values(window.SPB_PHOTOS || {}).map(f =>
+  `<p><a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(f)}" target="_blank" rel="noopener">${esc(f.replace(/_/g, ' '))}</a></p>`).join(''));
 renderShop(); render();

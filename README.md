@@ -11,7 +11,7 @@ Local: `python3 -m http.server 8000`
 - Data browser ke localStorage mein hai. Admin ke badlaav aur orders sirf usi phone mein dikhte hain.
   Customer ka order dukaan tak **sirf WhatsApp message se** pahunchta hai.
 - Admin PIN browser mein check hota hai, yeh asli security nahi hai.
-- Rate andaaze se hain. Item ke chitra drawing hain; asli photo admin se daalein.
+- Rate andaaze se hain. Item photos AI se bani hain (`assets/items/`); asli photo aaye to badlein.
 - Approve hone par: database + asli admin login (jaise Supabase).
 
 ## Online payment (Razorpay)

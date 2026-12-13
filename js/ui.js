@@ -57,12 +57,15 @@ function art(icon, c = '#c4231e') {
 }
 
 const safeImg = u => typeof u === 'string' && u.startsWith('data:image/') ? u : '';
+const itemImg = id => window.SPB_PHOTOS?.includes(id)
+  ? `<img src="assets/items/${id}.jpg?v=7" alt="" loading="lazy" onerror="this.remove()">` : '';
+const CAT_PHOTO = { all: 'thali', samagri: 'roli', dhoop: 'agarbatti', diya: 'diya', havan: 'havankund', bartan: 'kalash', vastra: 'chunri', murti: 'lgphoto', kitab: 'katha' };
+const catPicture = c => itemImg(CAT_PHOTO[c.id]) || art(c.icon, c.color);
 function picture(it) {
   if (safeImg(it.img)) return `<img src="${esc(it.img)}" alt="" loading="lazy">`;
   const drawing = art(it.items ? 'thali' : it.icon, it.items ? '#c99a2e' : it.color);
-  const file = window.SPB_PHOTOS?.[it.id];
-  // Online photo drawing ke upar; load na ho to hat jaati hai
-  return file ? `${drawing}<img src="https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=400" alt="" loading="lazy" onerror="this.remove()">` : drawing;
+  // Photo drawing ke upar; load na ho to hat jaati hai
+  return drawing + itemImg(it.id);
 }
 
 /* Photo ko chhota karke data URL banata hai */

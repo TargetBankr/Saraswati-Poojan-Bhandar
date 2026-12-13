@@ -57,7 +57,7 @@ const VIEWS = {
   cats() {
     return `<form id="catForm" class="box" novalidate>${field('Naam (Hindi)', 'hi', '')}${field('Naam (Hinglish)', 'en', '')}
       <p class="err" id="err" role="alert"></p><button class="btn blue">Category jodein</button></form>` +
-      db.categories.map(c => `<div class="admin-item"><div class="pic">${art(c.icon, c.color)}</div><div><b>${esc(c.hi)}</b>
+      db.categories.map(c => `<div class="admin-item"><div class="pic">${catPicture(c)}</div><div><b>${esc(c.hi)}</b>
         <small>${db.products.filter(p => p.cat === c.id).length} samaan</small></div>
         <div class="row"><button class="btn line" data-rename="${esc(c.id)}">Naam badlein</button><button class="btn line danger" data-delcat="${esc(c.id)}">Hatayein</button></div></div>`).join('');
   },

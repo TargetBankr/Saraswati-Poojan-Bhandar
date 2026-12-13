@@ -60,7 +60,7 @@ function render() {
     <button class="btn blue" data-fest>${filter.fest ? 'Sab dikhayein' : 'Samaan dekhein'}</button>`;
 
   $('#cats').innerHTML = [{ id: 'all', hi: 'सब', icon: 'thali', color: '#c99a2e' }, ...db.categories]
-    .map(c => `<button data-cat="${esc(c.id)}" aria-pressed="${filter.cat === c.id && !filter.fest}">${art(c.icon, c.color)}<span>${esc(c.hi)}</span></button>`).join('');
+    .map(c => `<button data-cat="${esc(c.id)}" aria-pressed="${filter.cat === c.id && !filter.fest}">${catPicture(c)}<span>${esc(c.hi)}</span></button>`).join('');
 
   const q = filter.q.trim().toLowerCase();
   const match = p => !q || `${p.hi} ${p.en}`.toLowerCase().includes(q);
@@ -272,6 +272,4 @@ $('#search').addEventListener('input', e => { filter = { cat: 'all', q: e.target
 addEventListener('keydown', e => { if (e.key === 'Escape' && view) closeSheet(); });
 addEventListener('storage', () => { db = Store.db(); cart = Store.get('spb_cart', {}); renderShop(); render(); });
 
-$('#credits').insertAdjacentHTML('beforeend', Object.values(window.SPB_PHOTOS || {}).map(f =>
-  `<p><a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(f)}" target="_blank" rel="noopener">${esc(f.replace(/_/g, ' '))}</a></p>`).join(''));
 renderShop(); render();

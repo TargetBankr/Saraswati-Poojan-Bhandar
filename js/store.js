@@ -79,7 +79,7 @@ function openSheet(name) {
 function hideSheet() {
   view = null; buyNow = null; $('#sheet').hidden = true; document.body.classList.remove('locked'); render();
 }
-addEventListener('popstate', hideSheet);
+addEventListener('popstate', () => { if (view) hideSheet(); });
 const closeSheet = () => history.back();
 const fill = (title, html) => { $('#sheetTitle').textContent = title; $('#sheetBody').innerHTML = html; };
 
@@ -246,6 +246,7 @@ document.addEventListener('click', e => {
   const t = e.target.closest('button, a, .sheet'); if (!t) return;
   const d = t.dataset;
   if (t.id === 'close' || 'close' in d || (e.target.id === 'sheet')) return closeSheet();
+  if (t.matches('a[href^="#"]')) { e.preventDefault(); return $(t.getAttribute('href')).scrollIntoView(); }
   if (d.open) { if (d.open !== 'checkout') buyNow = null; return openSheet(d.open); }
   if (d.cat) { filter = { cat: d.cat, q: '', fest: false }; $('#search').value = ''; render(); return $('#samaan').scrollIntoView(); }
   if ('fest' in d) { filter = { cat: 'all', q: '', fest: !filter.fest }; render(); return $('#samaan').scrollIntoView(); }

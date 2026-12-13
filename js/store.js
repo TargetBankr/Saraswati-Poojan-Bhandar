@@ -2,6 +2,29 @@ let db = Store.db();
 let cart = Store.get('spb_cart', {});
 let buyNow = null;               // "Abhi khareedein" wala alag cart
 let filter = { cat: 'all', q: '', fest: false };
+let geo = '';                    // "lat,lng", sirf is order ke liye
+const DUKAAN_SHEHAR = [29.1492, 75.7217];   // Hisar shehar ka beech
+const mapLink = g => `https://maps.google.com/?q=${g}`;
+const kmFromHisar = (lat, lng) => Math.hypot(lat - DUKAAN_SHEHAR[0], (lng - DUKAAN_SHEHAR[1]) * 0.874) * 111.2;
+
+function locate(btn) {
+  const say = m => { const el = $('#geoMsg'); if (el) el.textContent = m; };
+  if (!navigator.geolocation) return say('Is phone mein location nahi mil sakti. Pata likh dein.');
+  btn.disabled = true; say('Location dhoondh rahe hain…');
+  navigator.geolocation.getCurrentPosition(p => {
+    btn.disabled = false;
+    const { latitude: lat, longitude: lng, accuracy } = p.coords;
+    geo = `${lat.toFixed(6)},${lng.toFixed(6)}`;
+    btn.textContent = 'Location dobara lein';
+    const far = kmFromHisar(lat, lng) > 15;
+    const rough = accuracy > 100 ? ` Andaaza lagbhag ${Math.round(accuracy)} meter ka hai, pata poora likhein.` : '';
+    $('#geoMsg').innerHTML = (far ? 'Yeh jagah Hisar se door lag rahi hai. Delivery sirf Hisar mein hai.' : 'Location jud gayi.' + esc(rough)) +
+      ` <a href="${esc(mapLink(geo))}" target="_blank" rel="noopener">Map par dekhein</a>`;
+  }, x => {
+    btn.disabled = false;
+    say(x.code === 1 ? 'Location ki permission band hai. Phone settings se chalu karein, ya sirf pata likh dein.' : 'Location nahi mili. GPS chalu karke dobara try karein.');
+  }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+}
 
 const activeCart = () => buyNow || cart;
 const saveCart = () => { if (!buyNow) Store.set('spb_cart', cart); badge(); };
@@ -88,6 +111,7 @@ const orderText = o => [
   o.fee ? `Delivery: ${rs(o.fee)}` : '', `*Total: ${rs(o.total)}*`,
   `Payment: ${o.pay === 'online' ? 'Online ho gaya, ID ' + o.paymentId : 'Cash'}`,
   o.mode === 'pickup' ? 'Dukaan se le jaunga/jaungi' : `Delivery: ${o.address}, Hisar ${o.pincode}`,
+  o.geo ? `Location: ${mapLink(o.geo)}` : '',
   `Naam: ${o.name}`, `Phone: ${o.phone}`, o.note ? `Note: ${o.note}` : '',
 ].filter(Boolean).join('\n');
 
@@ -106,6 +130,7 @@ const VIEWS = {
   checkout() {
     const me = Store.get('spb_me', {});
     const online = SPB_CONFIG.razorpayKeyId;
+    geo = '';
     fill('Order poora karein', `<form id="order" novalidate>
       <fieldset class="seg"><legend>Samaan kaise lenge?</legend>
         <label><input type="radio" name="mode" value="delivery" checked><span>Ghar par delivery</span></label>
@@ -114,6 +139,8 @@ const VIEWS = {
       <label>Naam<input name="name" required autocomplete="name" value="${esc(me.name)}"></label>
       <label>Mobile number<input name="phone" required inputmode="numeric" maxlength="10" autocomplete="tel-national" value="${esc(me.phone)}"></label>
       <div id="addrBox">
+        <button type="button" class="btn line big" data-gps>Meri location jodein (GPS)</button>
+        <p class="hint" id="geoMsg" role="status">Zaroori nahi, par ghar dhoondhne mein aasani hogi.</p>
         <label>Pata (ghar, gali, mohalla)<textarea name="address" rows="2" autocomplete="street-address">${esc(me.address)}</textarea></label>
         <label>Hisar pincode<input name="pincode" inputmode="numeric" maxlength="6" autocomplete="postal-code" value="${esc(me.pincode || '125001')}"></label>
       </div>
@@ -233,6 +260,7 @@ document.addEventListener('submit', async e => {
     }
     const order = { id: 'SPB-' + Date.now().toString(36).slice(-5).toUpperCase(), at: Date.now(), status: 'Naya', ...d,
       lines: q.lines, subtotal: q.subtotal, fee: q.fee, total: q.total };
+    if (d.mode === 'delivery' && geo) order.geo = geo;
     err(''); $('#place').disabled = true;
     try {
       if (d.pay === 'online') order.paymentId = await payOnline(order, cartNow);
@@ -247,6 +275,7 @@ document.addEventListener('click', e => {
   const d = t.dataset;
   if (t.id === 'close' || 'close' in d || (e.target.id === 'sheet')) return closeSheet();
   if (t.matches('a[href^="#"]')) { e.preventDefault(); return $(t.getAttribute('href')).scrollIntoView(); }
+  if ('gps' in d) return locate(t);
   if (d.open) { if (d.open !== 'checkout') buyNow = null; return openSheet(d.open); }
   if (d.cat) { filter = { cat: d.cat, q: '', fest: false }; $('#search').value = ''; render(); return $('#samaan').scrollIntoView(); }
   if ('fest' in d) { filter = { cat: 'all', q: '', fest: !filter.fest }; render(); return $('#samaan').scrollIntoView(); }

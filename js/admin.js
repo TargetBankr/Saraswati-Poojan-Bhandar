@@ -41,7 +41,7 @@ const VIEWS = {
       <p>${o.lines.map(l => `${+l.qty} × ${esc(l.hi)}`).join(', ')}</p>
       <p>${esc(o.name)}, ${o.mode === 'pickup' ? 'dukaan se lenge' : esc(o.address) + ', ' + esc(o.pincode)}${o.note ? '<br>Note: ' + esc(o.note) : ''}</p>
       <label>Status<select data-status="${esc(o.id)}">${STATUS.map(s => `<option ${s === o.status ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
-      <div class="row"><a class="btn line" href="tel:+91${esc(o.phone)}">Call</a>
+      <div class="row">${/^-?[\d.]+,-?[\d.]+$/.test(o.geo || '') ? `<a class="btn blue" target="_blank" rel="noopener" href="https://maps.google.com/?q=${o.geo}">Location</a>` : ''}<a class="btn line" href="tel:+91${esc(o.phone)}">Call</a>
       <a class="btn line" target="_blank" rel="noopener" href="${esc(wa(o.phone, `Namaste ${o.name}, aapka order ${o.id} (${rs(o.total)}): ${o.status}. सरस्वती पूजन भंडार`))}">WhatsApp</a></div>
     </div>`).join('') || '<p class="empty">Abhi koi order nahi. Store se ek test order karke dekhein.</p>';
   },
